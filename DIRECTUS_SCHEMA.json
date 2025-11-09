@@ -1,0 +1,434 @@
+{
+  "schema_version": "1.0.0",
+  "application": "KALRO Naivasha Livestock Management System",
+  "generated": "2024-10-29",
+  "collections": [
+    {
+      "collection": "animals",
+      "note": "Core animal registry - all livestock records",
+      "primary_key": "id",
+      "fields": [
+        { "field": "id", "type": "uuid", "primary_key": true, "required": true },
+        { "field": "tag_number", "type": "string", "required": true, "unique": true, "interface": "input", "note": "Unique animal identifier" },
+        { "field": "name", "type": "string", "interface": "input" },
+        { "field": "species", "type": "string", "interface": "select-dropdown", "options": ["Cattle", "Goat", "Sheep", "Poultry"], "required": true },
+        { "field": "breed", "type": "string", "required": true },
+        { "field": "sex", "type": "string", "interface": "select-dropdown", "options": ["Male", "Female"], "required": true },
+        { "field": "birth_date", "type": "date", "required": true },
+        { "field": "status", "type": "string", "interface": "select-dropdown", "options": ["Active", "Sold", "Deceased", "Transferred"], "default": "Active" },
+        { "field": "reproductive_status", "type": "string", "interface": "select-dropdown", "options": ["Pregnant", "Lactating", "Dry", "Open", "N/A"] },
+        { "field": "farm", "type": "string", "interface": "select-dropdown", "options": ["Main", "Top", "Lower", "Ol Magogo"], "required": true },
+        { "field": "program", "type": "string", "interface": "select-dropdown", "options": ["NSS", "DCRS", "SRRP", "Sheep Section"], "required": true },
+        { "field": "dam_id", "type": "uuid", "interface": "select-dropdown-m2o", "related_collection": "animals" },
+        { "field": "sire_id", "type": "uuid", "interface": "select-dropdown-m2o", "related_collection": "animals" },
+        { "field": "color_markings", "type": "text" },
+        { "field": "acquisition_type", "type": "string", "interface": "select-dropdown", "options": ["Born on Farm", "Purchase", "Transfer", "Gift"] },
+        { "field": "acquisition_date", "type": "date" },
+        { "field": "current_weight", "type": "float" },
+        { "field": "date_created", "type": "timestamp", "special": "date-created" },
+        { "field": "date_updated", "type": "timestamp", "special": "date-updated" },
+        { "field": "user_created", "type": "uuid", "special": "user-created" },
+        { "field": "user_updated", "type": "uuid", "special": "user-updated" }
+      ],
+      "indexes": [
+        { "fields": ["tag_number"], "unique": true },
+        { "fields": ["species"] },
+        { "fields": ["farm"] },
+        { "fields": ["program"] },
+        { "fields": ["status"] }
+      ]
+    },
+    {
+      "collection": "breeding_records",
+      "note": "Breeding events, AI records, natural breeding",
+      "primary_key": "id",
+      "fields": [
+        { "field": "id", "type": "uuid", "primary_key": true },
+        { "field": "animal_id", "type": "uuid", "required": true, "interface": "select-dropdown-m2o", "related_collection": "animals" },
+        { "field": "breeding_date", "type": "date", "required": true },
+        { "field": "method", "type": "string", "interface": "select-dropdown", "options": ["Natural", "AI", "ET"], "required": true },
+        { "field": "bull_sire_id", "type": "uuid", "interface": "select-dropdown-m2o", "related_collection": "animals" },
+        { "field": "bull_sire_name", "type": "string" },
+        { "field": "ai_technician", "type": "string" },
+        { "field": "insemination_number", "type": "integer" },
+        { "field": "pregnancy_status", "type": "string", "interface": "select-dropdown", "options": ["Pending", "Confirmed", "Failed", "Aborted"], "default": "Pending" },
+        { "field": "pregnancy_check_date", "type": "date" },
+        { "field": "expected_calving_date", "type": "date" },
+        { "field": "actual_calving_date", "type": "date" },
+        { "field": "calving_difficulty", "type": "string", "interface": "select-dropdown", "options": ["Easy", "Assisted", "Difficult", "C-Section"] },
+        { "field": "notes", "type": "text" },
+        { "field": "date_created", "type": "timestamp", "special": "date-created" },
+        { "field": "user_created", "type": "uuid", "special": "user-created" }
+      ],
+      "indexes": [
+        { "fields": ["animal_id"] },
+        { "fields": ["breeding_date"] },
+        { "fields": ["pregnancy_status"] }
+      ]
+    },
+    {
+      "collection": "health_records",
+      "note": "Vaccinations, treatments, medical records",
+      "primary_key": "id",
+      "fields": [
+        { "field": "id", "type": "uuid", "primary_key": true },
+        { "field": "animal_id", "type": "uuid", "required": true, "interface": "select-dropdown-m2o", "related_collection": "animals" },
+        { "field": "record_date", "type": "date", "required": true },
+        { "field": "record_type", "type": "string", "interface": "select-dropdown", "options": ["Vaccination", "Treatment", "Deworming", "Checkup", "Surgery"], "required": true },
+        { "field": "disease_condition", "type": "string" },
+        { "field": "treatment", "type": "text" },
+        { "field": "medication", "type": "string" },
+        { "field": "dosage", "type": "string" },
+        { "field": "veterinarian", "type": "string" },
+        { "field": "withdrawal_period_milk", "type": "integer", "note": "Days" },
+        { "field": "withdrawal_period_meat", "type": "integer", "note": "Days" },
+        { "field": "next_visit_date", "type": "date" },
+        { "field": "cost", "type": "decimal", "decimal_precision": 10, "decimal_scale": 2 },
+        { "field": "notes", "type": "text" },
+        { "field": "date_created", "type": "timestamp", "special": "date-created" },
+        { "field": "user_created", "type": "uuid", "special": "user-created" }
+      ],
+      "indexes": [
+        { "fields": ["animal_id"] },
+        { "fields": ["record_date"] },
+        { "fields": ["record_type"] }
+      ]
+    },
+    {
+      "collection": "milk_production",
+      "note": "Daily milk production records",
+      "primary_key": "id",
+      "fields": [
+        { "field": "id", "type": "uuid", "primary_key": true },
+        { "field": "animal_id", "type": "uuid", "required": true, "interface": "select-dropdown-m2o", "related_collection": "animals" },
+        { "field": "production_date", "type": "date", "required": true },
+        { "field": "morning_amount", "type": "decimal", "decimal_precision": 10, "decimal_scale": 2, "note": "Liters" },
+        { "field": "evening_amount", "type": "decimal", "decimal_precision": 10, "decimal_scale": 2, "note": "Liters" },
+        { "field": "total_amount", "type": "decimal", "decimal_precision": 10, "decimal_scale": 2, "computed": true },
+        { "field": "quality_grade", "type": "string", "interface": "select-dropdown", "options": ["A", "B", "C"] },
+        { "field": "fat_content", "type": "decimal", "decimal_precision": 5, "decimal_scale": 2, "note": "Percentage" },
+        { "field": "protein_content", "type": "decimal", "decimal_precision": 5, "decimal_scale": 2, "note": "Percentage" },
+        { "field": "somatic_cell_count", "type": "integer" },
+        { "field": "lactation_number", "type": "integer" },
+        { "field": "days_in_milk", "type": "integer" },
+        { "field": "notes", "type": "text" },
+        { "field": "date_created", "type": "timestamp", "special": "date-created" },
+        { "field": "user_created", "type": "uuid", "special": "user-created" }
+      ],
+      "indexes": [
+        { "fields": ["animal_id"] },
+        { "fields": ["production_date"] },
+        { "fields": ["animal_id", "production_date"], "unique": true }
+      ]
+    },
+    {
+      "collection": "growth_records",
+      "note": "Weight and growth measurements",
+      "primary_key": "id",
+      "fields": [
+        { "field": "id", "type": "uuid", "primary_key": true },
+        { "field": "animal_id", "type": "uuid", "required": true, "interface": "select-dropdown-m2o", "related_collection": "animals" },
+        { "field": "measurement_date", "type": "date", "required": true },
+        { "field": "weight", "type": "decimal", "decimal_precision": 10, "decimal_scale": 2, "required": true, "note": "Kilograms" },
+        { "field": "height", "type": "decimal", "decimal_precision": 10, "decimal_scale": 2, "note": "Centimeters" },
+        { "field": "heart_girth", "type": "decimal", "decimal_precision": 10, "decimal_scale": 2, "note": "Centimeters" },
+        { "field": "body_length", "type": "decimal", "decimal_precision": 10, "decimal_scale": 2, "note": "Centimeters" },
+        { "field": "body_condition_score", "type": "decimal", "decimal_precision": 3, "decimal_scale": 1, "note": "1-5 scale" },
+        { "field": "growth_stage", "type": "string", "interface": "select-dropdown", "options": ["Birth", "Weaning", "6 Months", "12 Months", "18 Months", "Adult"] },
+        { "field": "notes", "type": "text" },
+        { "field": "date_created", "type": "timestamp", "special": "date-created" },
+        { "field": "user_created", "type": "uuid", "special": "user-created" }
+      ],
+      "indexes": [
+        { "fields": ["animal_id"] },
+        { "fields": ["measurement_date"] }
+      ]
+    },
+    {
+      "collection": "feed_records",
+      "note": "Feeding and nutrition records",
+      "primary_key": "id",
+      "fields": [
+        { "field": "id", "type": "uuid", "primary_key": true },
+        { "field": "record_date", "type": "date", "required": true },
+        { "field": "animal_id", "type": "uuid", "interface": "select-dropdown-m2o", "related_collection": "animals" },
+        { "field": "group_name", "type": "string" },
+        { "field": "feed_type", "type": "string", "required": true },
+        { "field": "feed_category", "type": "string", "interface": "select-dropdown", "options": ["Concentrate", "Roughage", "Supplement", "Mineral"], "required": true },
+        { "field": "quantity", "type": "decimal", "decimal_precision": 10, "decimal_scale": 2, "required": true },
+        { "field": "unit", "type": "string", "interface": "select-dropdown", "options": ["kg", "liters", "bales"], "required": true },
+        { "field": "cost_per_unit", "type": "decimal", "decimal_precision": 10, "decimal_scale": 2 },
+        { "field": "total_cost", "type": "decimal", "decimal_precision": 10, "decimal_scale": 2, "computed": true },
+        { "field": "supplier", "type": "string" },
+        { "field": "notes", "type": "text" },
+        { "field": "date_created", "type": "timestamp", "special": "date-created" },
+        { "field": "user_created", "type": "uuid", "special": "user-created" }
+      ],
+      "indexes": [
+        { "fields": ["record_date"] },
+        { "fields": ["feed_category"] }
+      ]
+    },
+    {
+      "collection": "inventory_items",
+      "note": "Feed, medication, equipment, supplies inventory",
+      "primary_key": "id",
+      "fields": [
+        { "field": "id", "type": "uuid", "primary_key": true },
+        { "field": "item_name", "type": "string", "required": true },
+        { "field": "category", "type": "string", "interface": "select-dropdown", "options": ["Feed", "Medication", "Equipment", "Supplies"], "required": true },
+        { "field": "subcategory", "type": "string" },
+        { "field": "current_stock", "type": "decimal", "decimal_precision": 10, "decimal_scale": 2, "required": true },
+        { "field": "unit", "type": "string", "required": true },
+        { "field": "reorder_level", "type": "decimal", "decimal_precision": 10, "decimal_scale": 2 },
+        { "field": "unit_cost", "type": "decimal", "decimal_precision": 10, "decimal_scale": 2 },
+        { "field": "total_value", "type": "decimal", "decimal_precision": 10, "decimal_scale": 2, "computed": true },
+        { "field": "supplier", "type": "string" },
+        { "field": "last_purchase_date", "type": "date" },
+        { "field": "expiry_date", "type": "date" },
+        { "field": "location", "type": "string" },
+        { "field": "batch_number", "type": "string" },
+        { "field": "notes", "type": "text" },
+        { "field": "date_created", "type": "timestamp", "special": "date-created" },
+        { "field": "date_updated", "type": "timestamp", "special": "date-updated" }
+      ],
+      "indexes": [
+        { "fields": ["category"] },
+        { "fields": ["item_name"] }
+      ]
+    },
+    {
+      "collection": "animal_movements",
+      "note": "Transfers, sales, purchases, deaths",
+      "primary_key": "id",
+      "fields": [
+        { "field": "id", "type": "uuid", "primary_key": true },
+        { "field": "animal_id", "type": "uuid", "required": true, "interface": "select-dropdown-m2o", "related_collection": "animals" },
+        { "field": "movement_date", "type": "date", "required": true },
+        { "field": "movement_type", "type": "string", "interface": "select-dropdown", "options": ["Transfer", "Sale", "Purchase", "Death", "Donation"], "required": true },
+        { "field": "from_farm", "type": "string" },
+        { "field": "to_farm", "type": "string" },
+        { "field": "from_location", "type": "string" },
+        { "field": "to_location", "type": "string" },
+        { "field": "reason", "type": "text" },
+        { "field": "price", "type": "decimal", "decimal_precision": 10, "decimal_scale": 2 },
+        { "field": "buyer_seller", "type": "string" },
+        { "field": "notes", "type": "text" },
+        { "field": "date_created", "type": "timestamp", "special": "date-created" },
+        { "field": "user_created", "type": "uuid", "special": "user-created" }
+      ],
+      "indexes": [
+        { "fields": ["animal_id"] },
+        { "fields": ["movement_date"] },
+        { "fields": ["movement_type"] }
+      ]
+    },
+    {
+      "collection": "financial_transactions",
+      "note": "Income and expense transactions",
+      "primary_key": "id",
+      "fields": [
+        { "field": "id", "type": "uuid", "primary_key": true },
+        { "field": "transaction_date", "type": "date", "required": true },
+        { "field": "transaction_type", "type": "string", "interface": "select-dropdown", "options": ["Income", "Expense"], "required": true },
+        { "field": "category", "type": "string", "required": true },
+        { "field": "subcategory", "type": "string" },
+        { "field": "amount", "type": "decimal", "decimal_precision": 10, "decimal_scale": 2, "required": true },
+        { "field": "description", "type": "text" },
+        { "field": "farm", "type": "string", "interface": "select-dropdown", "options": ["Main", "Top", "Lower", "Ol Magogo", "All"] },
+        { "field": "program", "type": "string", "interface": "select-dropdown", "options": ["NSS", "DCRS", "SRRP", "Sheep Section"] },
+        { "field": "payment_method", "type": "string", "interface": "select-dropdown", "options": ["Cash", "Bank Transfer", "M-Pesa", "Check"] },
+        { "field": "reference_number", "type": "string" },
+        { "field": "linked_record_type", "type": "string" },
+        { "field": "linked_record_id", "type": "string" },
+        { "field": "receipt_number", "type": "string" },
+        { "field": "vendor_customer", "type": "string" },
+        { "field": "status", "type": "string", "interface": "select-dropdown", "options": ["Pending", "Approved", "Paid", "Cancelled"], "default": "Pending" },
+        { "field": "notes", "type": "text" },
+        { "field": "date_created", "type": "timestamp", "special": "date-created" },
+        { "field": "user_created", "type": "uuid", "special": "user-created" }
+      ],
+      "indexes": [
+        { "fields": ["transaction_date"] },
+        { "fields": ["transaction_type"] },
+        { "fields": ["category"] },
+        { "fields": ["status"] }
+      ]
+    },
+    {
+      "collection": "budgets",
+      "note": "Financial budgets by farm and program",
+      "primary_key": "id",
+      "fields": [
+        { "field": "id", "type": "uuid", "primary_key": true },
+        { "field": "budget_name", "type": "string", "required": true },
+        { "field": "fiscal_year", "type": "string", "required": true },
+        { "field": "farm", "type": "string", "interface": "select-dropdown", "options": ["Main", "Top", "Lower", "Ol Magogo", "All"] },
+        { "field": "program", "type": "string", "interface": "select-dropdown", "options": ["NSS", "DCRS", "SRRP", "Sheep Section"] },
+        { "field": "category", "type": "string", "required": true },
+        { "field": "allocated_amount", "type": "decimal", "decimal_precision": 10, "decimal_scale": 2, "required": true },
+        { "field": "spent_amount", "type": "decimal", "decimal_precision": 10, "decimal_scale": 2, "default": 0 },
+        { "field": "remaining_amount", "type": "decimal", "decimal_precision": 10, "decimal_scale": 2, "computed": true },
+        { "field": "start_date", "type": "date" },
+        { "field": "end_date", "type": "date" },
+        { "field": "status", "type": "string", "interface": "select-dropdown", "options": ["Active", "Completed", "Cancelled"], "default": "Active" },
+        { "field": "notes", "type": "text" },
+        { "field": "date_created", "type": "timestamp", "special": "date-created" },
+        { "field": "user_created", "type": "uuid", "special": "user-created" }
+      ],
+      "indexes": [
+        { "fields": ["fiscal_year"] },
+        { "fields": ["status"] }
+      ]
+    },
+    {
+      "collection": "farms",
+      "note": "Farm locations and infrastructure",
+      "primary_key": "id",
+      "fields": [
+        { "field": "id", "type": "uuid", "primary_key": true },
+        { "field": "farm_name", "type": "string", "required": true },
+        { "field": "location", "type": "string" },
+        { "field": "size_hectares", "type": "decimal", "decimal_precision": 10, "decimal_scale": 2 },
+        { "field": "manager_id", "type": "uuid", "interface": "select-dropdown-m2o", "related_collection": "directus_users" },
+        { "field": "contact_phone", "type": "string" },
+        { "field": "contact_email", "type": "string" },
+        { "field": "infrastructure", "type": "json" },
+        { "field": "active", "type": "boolean", "default": true },
+        { "field": "date_created", "type": "timestamp", "special": "date-created" }
+      ]
+    },
+    {
+      "collection": "programs",
+      "note": "Research programs",
+      "primary_key": "id",
+      "fields": [
+        { "field": "id", "type": "uuid", "primary_key": true },
+        { "field": "program_code", "type": "string", "required": true, "unique": true },
+        { "field": "program_name", "type": "string", "required": true },
+        { "field": "description", "type": "text" },
+        { "field": "coordinator_id", "type": "uuid", "interface": "select-dropdown-m2o", "related_collection": "directus_users" },
+        { "field": "start_date", "type": "date" },
+        { "field": "budget_allocated", "type": "decimal", "decimal_precision": 10, "decimal_scale": 2 },
+        { "field": "active", "type": "boolean", "default": true },
+        { "field": "date_created", "type": "timestamp", "special": "date-created" }
+      ]
+    },
+    {
+      "collection": "pregnancy_records",
+      "note": "Pregnancy tracking and monitoring",
+      "primary_key": "id",
+      "fields": [
+        { "field": "id", "type": "uuid", "primary_key": true },
+        { "field": "animal_id", "type": "uuid", "required": true, "interface": "select-dropdown-m2o", "related_collection": "animals" },
+        { "field": "breeding_record_id", "type": "uuid", "interface": "select-dropdown-m2o", "related_collection": "breeding_records" },
+        { "field": "confirmation_date", "type": "date", "required": true },
+        { "field": "expected_due_date", "type": "date", "required": true },
+        { "field": "actual_birth_date", "type": "date" },
+        { "field": "pregnancy_status", "type": "string", "interface": "select-dropdown", "options": ["Confirmed", "Expected", "Delivered", "Failed", "Aborted"], "default": "Confirmed" },
+        { "field": "complications", "type": "text" },
+        { "field": "notes", "type": "text" },
+        { "field": "date_created", "type": "timestamp", "special": "date-created" },
+        { "field": "date_updated", "type": "timestamp", "special": "date-updated" }
+      ],
+      "indexes": [
+        { "fields": ["animal_id"] },
+        { "fields": ["expected_due_date"] },
+        { "field": ["pregnancy_status"] }
+      ]
+    },
+    {
+      "collection": "mortality_records",
+      "note": "Animal death and mortality tracking",
+      "primary_key": "id",
+      "fields": [
+        { "field": "id", "type": "uuid", "primary_key": true },
+        { "field": "animal_id", "type": "uuid", "required": true, "interface": "select-dropdown-m2o", "related_collection": "animals" },
+        { "field": "date_of_death", "type": "date", "required": true },
+        { "field": "age_at_death", "type": "string" },
+        { "field": "cause", "type": "string", "required": true },
+        { "field": "category", "type": "string", "interface": "select-dropdown", "options": ["Disease", "Accident", "Predation", "Unknown", "Euthanasia", "Natural"], "required": true },
+        { "field": "location", "type": "string" },
+        { "field": "post_mortem_conducted", "type": "boolean", "default": false },
+        { "field": "post_mortem_findings", "type": "text" },
+        { "field": "disposal_method", "type": "string" },
+        { "field": "notes", "type": "text" },
+        { "field": "date_created", "type": "timestamp", "special": "date-created" },
+        { "field": "user_created", "type": "uuid", "special": "user-created" }
+      ],
+      "indexes": [
+        { "fields": ["animal_id"] },
+        { "fields": ["date_of_death"] },
+        { "fields": ["category"] }
+      ]
+    },
+    {
+      "collection": "notifications",
+      "note": "System notifications and alerts",
+      "primary_key": "id",
+      "fields": [
+        { "field": "id", "type": "uuid", "primary_key": true },
+        { "field": "user_id", "type": "uuid", "required": true, "interface": "select-dropdown-m2o", "related_collection": "directus_users" },
+        { "field": "title", "type": "string", "required": true },
+        { "field": "message", "type": "text", "required": true },
+        { "field": "type", "type": "string", "interface": "select-dropdown", "options": ["Alert", "Reminder", "Info", "Warning"], "default": "Info" },
+        { "field": "priority", "type": "string", "interface": "select-dropdown", "options": ["Low", "Medium", "High", "Critical"], "default": "Medium" },
+        { "field": "is_read", "type": "boolean", "default": false },
+        { "field": "related_module", "type": "string" },
+        { "field": "related_record_id", "type": "string" },
+        { "field": "action_required", "type": "boolean", "default": false },
+        { "field": "action_url", "type": "string" },
+        { "field": "date_created", "type": "timestamp", "special": "date-created" },
+        { "field": "read_at", "type": "timestamp" }
+      ],
+      "indexes": [
+        { "fields": ["user_id"] },
+        { "fields": ["is_read"] },
+        { "fields": ["priority"] }
+      ]
+    },
+    {
+      "collection": "messages",
+      "note": "Internal messaging system",
+      "primary_key": "id",
+      "fields": [
+        { "field": "id", "type": "uuid", "primary_key": true },
+        { "field": "from_user_id", "type": "uuid", "required": true, "interface": "select-dropdown-m2o", "related_collection": "directus_users" },
+        { "field": "to_user_id", "type": "uuid", "required": true, "interface": "select-dropdown-m2o", "related_collection": "directus_users" },
+        { "field": "subject", "type": "string" },
+        { "field": "message_body", "type": "text", "required": true },
+        { "field": "is_read", "type": "boolean", "default": false },
+        { "field": "parent_message_id", "type": "uuid", "interface": "select-dropdown-m2o", "related_collection": "messages" },
+        { "field": "date_created", "type": "timestamp", "special": "date-created" },
+        { "field": "read_at", "type": "timestamp" }
+      ],
+      "indexes": [
+        { "fields": ["from_user_id"] },
+        { "fields": ["to_user_id"] },
+        { "fields": ["is_read"] }
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "name": "Farm Manager",
+      "description": "Full access to all modules",
+      "permissions": "full"
+    },
+    {
+      "name": "Finance Officer",
+      "description": "Full access to financial module, view access to others",
+      "permissions": "custom"
+    },
+    {
+      "name": "Veterinary Officer",
+      "description": "Full access to health module, view access to others",
+      "permissions": "custom"
+    },
+    {
+      "name": "Farm Assistant",
+      "description": "Can add records, limited edit/delete",
+      "permissions": "limited"
+    }
+  ]
+}

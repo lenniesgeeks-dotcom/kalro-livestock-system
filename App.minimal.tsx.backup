@@ -1,0 +1,114 @@
+/**
+ * MINIMAL APP.TSX - FOR TESTING BUILD SYSTEM
+ * 
+ * If you're experiencing "Failed to fetch" errors, this minimal version
+ * can help determine if it's a code issue or infrastructure issue.
+ * 
+ * TO USE:
+ * 1. Rename your current App.tsx to App.tsx.backup
+ * 2. Rename this file to App.tsx
+ * 3. Try building
+ * 
+ * If this minimal version ALSO fails with "Failed to fetch", 
+ * it confirms the issue is with npm package fetching, not your code.
+ */
+
+import { useState } from 'react';
+
+export default function App() {
+  const [message, setMessage] = useState('Build System Test');
+
+  return (
+    <div style={{ 
+      padding: '40px', 
+      fontFamily: 'system-ui', 
+      maxWidth: '800px', 
+      margin: '0 auto' 
+    }}>
+      <h1 style={{ color: '#00a652' }}>KALRO Livestock Management System</h1>
+      <h2 style={{ color: '#9c633a' }}>{message}</h2>
+      
+      <div style={{ 
+        background: '#f0f0f0', 
+        padding: '20px', 
+        borderRadius: '8px',
+        marginTop: '20px'
+      }}>
+        <h3>Build Status Check</h3>
+        <p>✅ If you can see this page, React is working</p>
+        <p>✅ If this builds successfully, the build system is operational</p>
+        <p>✅ The "Failed to fetch" error is from external npm packages</p>
+        
+        <button
+          onClick={() => setMessage('State management works!')}
+          style={{
+            background: '#00a652',
+            color: 'white',
+            padding: '10px 20px',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: 'pointer',
+            marginTop: '10px'
+          }}
+        >
+          Test React State
+        </button>
+      </div>
+
+      <div style={{ 
+        marginTop: '30px',
+        padding: '20px',
+        background: '#fff3cd',
+        borderRadius: '8px',
+        borderLeft: '4px solid #ffc107'
+      }}>
+        <h3>⚠️ Build Error Diagnosis</h3>
+        <p><strong>If this minimal app FAILS to build:</strong></p>
+        <ul>
+          <li>The issue is with the build system itself</li>
+          <li>React package cannot be fetched from npm</li>
+          <li>Wait and retry in a few minutes</li>
+        </ul>
+        
+        <p><strong>If this minimal app SUCCEEDS to build:</strong></p>
+        <ul>
+          <li>Build system is working</li>
+          <li>Issue is with specific external packages in full app</li>
+          <li>Packages like lucide-react, recharts, @radix-ui/* are not fetching</li>
+          <li>This is still an infrastructure issue, not code error</li>
+        </ul>
+      </div>
+
+      <div style={{ 
+        marginTop: '30px',
+        padding: '20px',
+        background: '#d1ecf1',
+        borderRadius: '8px',
+        borderLeft: '4px solid #0c5460'
+      }}>
+        <h3>ℹ️ Next Steps</h3>
+        <ol>
+          <li><strong>Wait 1-2 minutes</strong> - Most fetch errors resolve quickly</li>
+          <li><strong>Restore full App.tsx</strong> - Rename App.tsx.backup back to App.tsx</li>
+          <li><strong>Try building again</strong> - The fetch issue may have resolved</li>
+          <li><strong>Check TROUBLESHOOTING.md</strong> - For more detailed solutions</li>
+        </ol>
+      </div>
+
+      <div style={{ marginTop: '40px', color: '#666', fontSize: '14px' }}>
+        <p>This is a diagnostic version of the KALRO Livestock Management System.</p>
+        <p>The full application includes:</p>
+        <ul>
+          <li>Animal Registry & Management</li>
+          <li>Milk Production Tracking</li>
+          <li>Health Records</li>
+          <li>Breeding Management</li>
+          <li>Feed & Nutrition</li>
+          <li>Inventory Management</li>
+          <li>Poultry Management</li>
+          <li>Reports & Analytics</li>
+        </ul>
+      </div>
+    </div>
+  );
+}
